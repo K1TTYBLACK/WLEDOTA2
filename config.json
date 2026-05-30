@@ -1,0 +1,12 @@
+{
+    "wled_ip": "192.168.8.197",
+    "wled_port": 21324,
+    "direction": "inside_out",
+    "health_count": 150,
+    "mana_count": 150,
+    "health_color": "#00ff66",
+    "health_bg": "#150505",
+    "mana_color": "#0066ff",
+    "mana_bg": "#050515",
+    "reverse_strip": true
+}

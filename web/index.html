@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WLED Dota 2 HUD Controller</title>
+    <!-- Google Fonts: Orbitron for tech HUD, Inter for clean copy -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="cyber-overlay"></div>
+    <div class="container">
+        <!-- Header HUD -->
+        <header class="hud-header">
+            <div class="logo">
+                <span class="glitch-text" data-text="DOTA 2 // WLED">DOTA 2 // WLED</span>
+                <span class="sub-logo">SYSTEM INTEGRATION SERVICE</span>
+            </div>
+            <div class="gsi-indicator" id="gsi-pulse">
+                <div class="indicator-dot blinking" id="service-status-dot"></div>
+                <span id="service-status-text">SERVICE ACTIVE</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            <!-- Left Panel: Connection & Status -->
+            <section class="panel panel-left">
+                <h2 class="panel-title">SYSTEM MONITOR</h2>
+                
+                <div class="status-cards">
+                    <!-- Dota 2 Game Status -->
+                    <div class="status-card" id="status-dota">
+                        <div class="card-icon">🎮</div>
+                        <div class="card-info">
+                            <span class="card-label">DOTA 2 CLIENT</span>
+                            <span class="card-value" id="dota-state">DISCONNECTED</span>
+                        </div>
+                        <div class="status-light red" id="dota-light"></div>
+                    </div>
+
+                    <!-- WLED Strip Status -->
+                    <div class="status-card" id="status-wled">
+                        <div class="card-icon">💡</div>
+                        <div class="card-info">
+                            <span class="card-label">WLED CONTROLLER</span>
+                            <span class="card-value" id="wled-state">OFFLINE</span>
+                        </div>
+                        <div class="status-light red" id="wled-light"></div>
+                    </div>
+
+                    <!-- Current Hero Status -->
+                    <div class="status-card" id="status-hero">
+                        <div class="card-icon">🦸</div>
+                        <div class="card-info">
+                            <span class="card-label">ACTIVE HERO</span>
+                            <span class="card-value" id="hero-name">NO HERO DETECTED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live stats inside the monitor -->
+                <div class="stat-bars">
+                    <div class="stat-bar-group">
+                        <div class="stat-bar-header">
+                            <span>HEALTH BAR</span>
+                            <span id="health-value-text">0 / 0 (0%)</span>
+                        </div>
+                        <div class="stat-progress-container">
+                            <div class="stat-progress health" id="health-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-bar-group">
+                        <div class="stat-bar-header">
+                            <span>MANA BAR</span>
+                            <span id="mana-value-text">0 / 0 (0%)</span>
+                        </div>
+                        <div class="stat-progress-container">
+                            <div class="stat-progress mana" id="mana-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Configurations & Tweaks -->
+            <section class="panel panel-right">
+                <h2 class="panel-title">HUD CONFIGURATOR</h2>
+
+                <form id="config-form">
+                    <!-- WLED Network -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="wled-ip">WLED IP ADDRESS</label>
+                            <input type="text" id="wled-ip" name="wled_ip" value="192.168.8.197" placeholder="e.g. 192.168.8.197" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="wled-port">UDP PORT</label>
+                            <input type="number" id="wled-port" name="wled_port" value="21324" required>
+                        </div>
+                    </div>
+
+                    <!-- Layout Directions -->
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="layout-direction">LED ALIGNMENT DIRECTION</label>
+                            <select id="layout-direction" name="direction">
+                                <option value="left_to_right">LEFT TO RIGHT (Health 0-149 →, Mana 150-299 →)</option>
+                                <option value="right_to_left">RIGHT TO LEFT (Health 149-0 ←, Mana 299-150 ←)</option>
+                                <option value="inside_out">INSIDE OUT (Health 149-0 ←, Mana 150-299 →)</option>
+                                <option value="outside_in">OUTSIDE IN (Health 0-149 →, Mana 299-150 ←)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- LED segments setup -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="health-leds">HEALTH LED COUNT</label>
+                            <input type="number" id="health-leds" name="health_count" value="150" min="1" max="1000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mana-leds">MANA LED COUNT</label>
+                            <input type="number" id="mana-leds" name="mana_count" value="150" min="1" max="1000" required>
+                        </div>
+                    </div>
+
+                    <!-- Health color configs -->
+                    <h3 class="section-sub-title">HEALTH BAR COLORS</h3>
+                    <div class="color-picker-grid">
+                        <div class="color-picker-group">
+                            <label>ACTIVE COLOR</label>
+                            <div class="color-picker-wrapper">
+                                <input type="color" id="color-health-active" name="health_color" value="#00ff66">
+                            </div>
+                        </div>
+                        <div class="color-picker-group">
+                            <label>BACKGROUND COLOR</label>
+                            <div class="color-picker-wrapper">
+                                <input type="color" id="color-health-bg" name="health_bg" value="#150505">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mana color configs -->
+                    <h3 class="section-sub-title">MANA BAR COLORS</h3>
+                    <div class="color-picker-grid">
+                        <div class="color-picker-group">
+                            <label>ACTIVE COLOR</label>
+                            <div class="color-picker-wrapper">
+                                <input type="color" id="color-mana-active" name="mana_color" value="#0066ff">
+                            </div>
+                        </div>
+                        <div class="color-picker-group">
+                            <label>BACKGROUND COLOR</label>
+                            <div class="color-picker-wrapper">
+                                <input type="color" id="color-mana-bg" name="mana_bg" value="#050515">
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="section-sub-title">BRIGHTNESS</h3>
+                    <div class="form-row brightness-row">
+                        <div class="form-group full-width">
+                            <label for="brightness-slider">LED BRIGHTNESS: <span id="brightness-lbl">100%</span></label>
+                            <input type="range" id="brightness-slider" name="brightness" min="0" max="100" value="100" class="cyber-slider brightness-slider">
+                        </div>
+                    </div>
+
+                    <div class="form-row checkbox-row">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="reverse-strip" name="reverse_strip" checked>
+                            <span class="checkmark"></span>
+                            REVERSE ENTIRE PHYSICAL STRIP LAYOUT
+                        </label>
+                    </div>
+
+                    <button type="submit" class="cyber-btn" id="save-config-btn">
+                        <span class="btn-text">SAVE CONFIGURATION</span>
+                        <span class="btn-glitch-border"></span>
+                    </button>
+                </form>
+            </section>
+        </main>
+
+        <!-- Bottom Panel: Virtual LED Preview & Manual Testing -->
+        <footer class="panel panel-bottom">
+            <div class="panel-header-flex">
+                <h2 class="panel-title">REAL-TIME LED OUTPUT PREVIEW</h2>
+                <div class="test-controls-header">
+                    <label class="checkbox-container small">
+                        <input type="checkbox" id="test-mode-toggle">
+                        <span class="checkmark"></span>
+                        ENABLE MANUAL DIAGNOSTIC TEST
+                    </label>
+                </div>
+            </div>
+
+            <!-- Virtual 300-LED strip visualization -->
+            <div class="led-preview-bar">
+                <div class="led-zone health-zone" id="led-health-zone"></div>
+                <div class="led-divider"></div>
+                <div class="led-zone mana-zone" id="led-mana-zone"></div>
+            </div>
+
+            <!-- Test Mode Sliders -->
+            <div class="test-sliders-container disabled" id="test-sliders-box">
+                <div class="slider-group">
+                    <label for="test-health-slider">MANUAL HEALTH PERCENT: <span id="test-health-lbl">100%</span></label>
+                    <input type="range" id="test-health-slider" min="0" max="100" value="100" class="cyber-slider health-slider" disabled>
+                </div>
+                <div class="slider-group">
+                    <label for="test-mana-slider">MANUAL MANA PERCENT: <span id="test-mana-lbl">100%</span></label>
+                    <input type="range" id="test-mana-slider" min="0" max="100" value="100" class="cyber-slider mana-slider" disabled>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
